@@ -1,4 +1,4 @@
-const {createPool} = require("mysql");
+const { createPool } = require("mysql2");
 
 const pool = createPool({
     port: process.env.DB_PORT,
@@ -7,7 +7,6 @@ const pool = createPool({
     password: process.env.DB_PASS,
     database: process.env.MYSQL_DB,
     connectionLimit: 10
-  });
+});
 
-
-  module.exports = pool;
+module.exports = pool;
