@@ -3,10 +3,9 @@ const pool = require("../../config/database");
 module.exports = {
     create: (data, callBack) => {
         pool.query(
-            `insert into user(user_id, full_name, user_type, email, password, phone, address, gender, status, avatar)
-            values (?,?,?,?,?,?,?,?,?,?)`,
+            `insert into user(full_name, user_type, email, password, phone, address, gender, status, avatar)
+            values (?,?,?,?,?,?,?,?,?)`,
             [
-                ,
                 data.fullname,
                 data.usertype,
                 data.email,
@@ -17,7 +16,7 @@ module.exports = {
                 1,
                 data.avatar
             ],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -30,7 +29,7 @@ module.exports = {
         pool.query(
             `select email from user where email=?`,
             [email],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -42,7 +41,7 @@ module.exports = {
         pool.query(
             `select user_id, full_name, user_type, email, phone, address, gender, status, avatar, about from user where user_id= ?`,
             [id],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -62,7 +61,7 @@ module.exports = {
                 data.about,
                 data.user_id
             ],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -75,7 +74,7 @@ module.exports = {
         pool.query(
             `select * from user where email=?`,
             [email],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -87,7 +86,7 @@ module.exports = {
         pool.query(
             `select u.*, i.instructor_id, i.expertise, i.experience, i.description from user u join instructor i on (u.user_id=i.user_id) where email=?`,
             [email],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -99,7 +98,7 @@ module.exports = {
         pool.query(
             `select * from category where cat_status=1`,
             [],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -111,7 +110,7 @@ module.exports = {
         pool.query(
             `select user_id, full_name from user`,
             [],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -121,17 +120,16 @@ module.exports = {
     },
     profileReview: (data, callBack) => {
         pool.query(
-            `insert into profile_review(review_id, user_id, reviewer_id, rating, comment, date_added)
-            values (?,?,?,?,?,?)`,
+            `insert into profile_review(user_id, reviewer_id, rating, comment, date_added)
+            values (?,?,?,?,?)`,
             [
-                ,
                 data.userid,
                 data.reviewerid,
                 data.rating,
                 data.comment,
                 data.dateadded
             ],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -141,16 +139,15 @@ module.exports = {
     },
     addInstructor: (data, callBack) => {
         pool.query(
-            `insert into instructor(instructor_id, user_id, expertise, experience, description)
-            values (?,?,?,?,?)`,
+            `insert into instructor(user_id, expertise, experience, description)
+            values (?,?,?,?)`,
             [
-                ,
                 data.userid,
                 data.expertise,
                 data.experience,
                 data.description
             ],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -165,7 +162,7 @@ module.exports = {
                 data.usertype,
                 data.userid
             ],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -178,7 +175,7 @@ module.exports = {
         pool.query(
             `select u.user_id, u.full_name, u.user_type, u.email, u.phone, u.address, u.gender, u.status, u.avatar, u.about, i.instructor_id, i.expertise, i.experience, i.description from user u join instructor i on (u.user_id=i.user_id) where u.user_id= ?`,
             [id],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -190,7 +187,7 @@ module.exports = {
         pool.query(
             `select review_id,user_id,reviewer_id,comment,rating,LEFT(date_added,10) as date_added from profile_review where user_id= ?`,
             [id],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -202,7 +199,7 @@ module.exports = {
         pool.query(
             `select AVG(rating) as rating from profile_review where user_id= ?`,
             [id],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -214,7 +211,7 @@ module.exports = {
         pool.query(
             `select password from user where user_id=?`,
             [userId],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }
@@ -229,7 +226,7 @@ module.exports = {
                 data.pass,
                 data.userid
             ],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }

@@ -47,7 +47,7 @@ module.exports = {
     },
     disableCourse: (req, res) => {
         const data = req.body;
-        updateCourseStatus(data, (err, results) => {
+        updateCourseStatus(data, (err) => {
             if(err){
                 console.log(err);
                 return res.status(500).json({
@@ -266,7 +266,7 @@ module.exports = {
     },
     disableLesson: (req, res) => {
         const data = req.body;
-        updateLessonStatus(data, (err, results) => {
+        updateLessonStatus(data, (err) => {
             if(err){
                 console.log(err);
                 return res.status(500).json({

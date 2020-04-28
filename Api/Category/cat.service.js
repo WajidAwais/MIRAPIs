@@ -5,7 +5,7 @@ module.exports = {
         pool.query(
             `select * from category where cat_status=1`,
             [],
-            (error, results, fields) => {
+            (error, results) => {
                 if(error) {
                     return callBack(error);
                 }

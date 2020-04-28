@@ -79,7 +79,7 @@ module.exports = {
     },
     disableProduct: (req, res) => {
         const data = req.body;
-        updateProdStatus(data, (err, results) => {
+        updateProdStatus(data, (err) => {
             if(err){
                 console.log(err);
                 return res.status(500).json({
@@ -269,7 +269,7 @@ module.exports = {
     },
     updateRentRecordStatus: (req, res) => {
         const id = req.body.product_id;
-        updateRentStatus(id, (err, results) => {
+        updateRentStatus(id, (err) => {
             if(err){
                 console.log(err);
                 return res.status(500).json({
