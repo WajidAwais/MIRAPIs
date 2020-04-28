@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Environment (keep the template)
+.env
+.env.*
+!.env.example
+
+# User and product uploads stay on disk, never in git
+upload/*
+
+# Logs, caches, coverage, build output
+logs/
+*.log
+npm-debug.log*
+coverage/
+.cache/
+.eslintcache
+dist/
+tmp/
+
+# Editor and OS files
+.DS_Store
+.vscode/
+.idea/
+
+# Never versioned here
+.github/
