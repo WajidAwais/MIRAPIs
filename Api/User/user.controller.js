@@ -1,11 +1,31 @@
 const { create, getUserById, updateUser, getUserByEmail, getInstructorByEmail, getCategories, getUsers, getUserEmail, profileReview, addInstructor, updateUserType, getInstructorById, getUserReviewsById, getUserRatingById, getUserPassword, updatePassword} = require("./user.service");
 
-const { sign } = require("jsonwebtoken")
+const { sign } = require("jsonwebtoken");
+const { hash, compare } = require("bcryptjs");
+
+const BCRYPT_ROUNDS = 10;
+
+const withoutPassword = ({ password, ...user }) => user;
+
+const missingPassword = res => res.status(400).json({
+    success: 0,
+    message: "Password is required"
+});
 
 module.exports = {
-    createUser: (req, res) => {
+    createUser: async (req, res) => {
         const body = req.body;
-        create(body, (err, results) => {
+        if(typeof body.password !== "string" || body.password === "") {
+            return missingPassword(res);
+        }
+        const password = await hash(body.password, BCRYPT_ROUNDS);
+        create({ ...body, password }, (err, results) => {
+            if(err && err.code === "ER_DUP_ENTRY"){
+                return res.status(409).json({
+                    success: 0,
+                    message: "Email is already registered"
+                });
+            }
             if(err){
                 console.log(err);
                 return res.status(500).json({
@@ -85,60 +105,56 @@ module.exports = {
     },
     login: (req, res) => {
         const body = req.body;
-        getUserByEmail(body.email, (err, results) => {
+        getUserByEmail(body.email, async (err, results) => {
             if(err){
                 console.log(err);
+                return res.status(500).json({
+                    success: 0,
+                    message: "Database Connection Error"
+                });
             }
-            if(!results) {
-                return res.json({
+            const passwordMatches = Boolean(results) && typeof body.password === "string"
+                && await compare(body.password, results.password);
+            if(!passwordMatches) {
+                return res.status(401).json({
                     success: 0,
                     message: "Invalid email or password"
-                })
-            }
-            const result = (body.password == results.password);
-            if(result){
-                results.password = undefined;
-                const jsontoken = sign({ result: results }, process.env.JWT_SECRET, {
-                    expiresIn: "5h"
-                });
-                return res.json({
-                    success: 1,
-                    message: "login successfully",
-                    data: results,
-                    token: jsontoken
-                });
-            }else{
-                return res.json({
-                    success: 0,
-                    message: "Invalid Email or Password",
                 });
             }
+            const user = withoutPassword(results);
+            const jsontoken = sign({ result: user }, process.env.JWT_SECRET, {
+                expiresIn: "5h"
+            });
+            return res.json({
+                success: 1,
+                message: "login successfully",
+                data: user,
+                token: jsontoken
+            });
         });
     },
     instructordata: (req, res) => {
         const body = req.body;
-        getInstructorByEmail(body.email, (err, results) => {
+        getInstructorByEmail(body.email, async (err, results) => {
             if(err){
                 console.log(err);
+                return res.status(500).json({
+                    success: 0,
+                    message: "Database Connection Error"
+                });
             }
-            if(!results) {
-                return res.json({
+            const passwordMatches = Boolean(results) && typeof body.password === "string"
+                && await compare(body.password, results.password);
+            if(!passwordMatches) {
+                return res.status(401).json({
                     success: 0,
                     message: "Invalid email or password"
-                })
-            }
-            const result = (body.password == results.password);
-            if(result){
-                return res.json({
-                    success: 1,
-                    data: results,
-                });
-            }else{
-                return res.json({
-                    success: 0,
-                    message: "Invalid Email or Password",
                 });
             }
+            return res.json({
+                success: 1,
+                data: withoutPassword(results),
+            });
         });
     },
     getUser: (req, res) => {
@@ -304,7 +320,7 @@ module.exports = {
     },
     getUserPasswordById: (req, res) => {
         const body = req.body;
-        getUserPassword(body, (err, results) => {
+        getUserPassword(body.userid, async (err, results) => {
             if(err){
                 console.log(err);
                 return res.status(500).json({
@@ -312,7 +328,9 @@ module.exports = {
                     message: "Database Connection Error"
                 });
             }
-            if(!results) {
+            const passwordMatches = Boolean(results) && typeof body.pass === "string"
+                && await compare(body.pass, results.password);
+            if(!passwordMatches) {
                 return res.json({
                     success: 0,
                     message: "Record Not Found"
@@ -323,9 +341,13 @@ module.exports = {
             })
         });
     },
-    updatePasswordById: (req, res) => {
+    updatePasswordById: async (req, res) => {
         const body = req.body;
-        updatePassword(body, (err, results) => {
+        if(typeof body.pass !== "string" || body.pass === "") {
+            return missingPassword(res);
+        }
+        const pass = await hash(body.pass, BCRYPT_ROUNDS);
+        updatePassword({ userid: body.userid, pass }, (err, results) => {
             if(err){
                 console.log(err);
                 return res.status(500).json({
@@ -333,7 +355,7 @@ module.exports = {
                     message: "Database Connection Error"
                 });
             }
-            if(!results) {
+            if(!results.affectedRows) {
                 return res.json({
                     success: 0,
                     message: "Record Not Found"

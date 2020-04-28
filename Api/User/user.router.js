@@ -5,9 +5,9 @@ const { checkToken } = require("../../Auth/token_validation");
 
 router.post("/",createUser);
 router.get("/",getUser);
-router.get("/:id",getUserByUserId);
 router.patch("/",checkToken,updateUserById);
 router.get("/cat",checkToken,getCategory);
+router.get("/:id",getUserByUserId);
 router.post("/Email",getEmail);
 
 router.post("/ProfileReview",checkToken,ProfileReview);

@@ -40,7 +40,7 @@ module.exports = {
     },
     getUserById: (id, callBack) => {
         pool.query(
-            `select * from user where user_id= ?`,
+            `select user_id, full_name, user_type, email, phone, address, gender, status, avatar, about from user where user_id= ?`,
             [id],
             (error, results, fields) => {
                 if(error) {
@@ -176,7 +176,7 @@ module.exports = {
     },
     getInstructorById: (id, callBack) => {
         pool.query(
-            `select u.*, i.instructor_id, i.expertise, i.experience, i.description from user u join instructor i on (u.user_id=i.user_id) where u.user_id= ?`,
+            `select u.user_id, u.full_name, u.user_type, u.email, u.phone, u.address, u.gender, u.status, u.avatar, u.about, i.instructor_id, i.expertise, i.experience, i.description from user u join instructor i on (u.user_id=i.user_id) where u.user_id= ?`,
             [id],
             (error, results, fields) => {
                 if(error) {
@@ -210,13 +210,10 @@ module.exports = {
             }
         );
     },
-    getUserPassword: (data, callBack) => {
+    getUserPassword: (userId, callBack) => {
         pool.query(
-            `select password from user where user_id=? and password=?`,
-            [
-                data.userid,
-                data.pass
-            ],
+            `select password from user where user_id=?`,
+            [userId],
             (error, results, fields) => {
                 if(error) {
                     return callBack(error);
@@ -236,7 +233,7 @@ module.exports = {
                 if(error) {
                     return callBack(error);
                 }
-                return callBack(null, results[0]);
+                return callBack(null, results);
             }
         );
     },
