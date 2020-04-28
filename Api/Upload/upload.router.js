@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const multer = require("multer");
-const Jimp = require("jimp");
+const { Jimp } = require("jimp");
 
 const { checkToken } = require("../../Auth/token_validation");
 
@@ -69,7 +69,8 @@ const receiveFile = kind => {
 // Decoding and re-encoding proves the file is an image and drops anything appended to it.
 const resizeImage = async file => {
     const image = await Jimp.read(file.path);
-    await image.contain(300, 300).quality(100).writeAsync(file.path);
+    image.contain({ w: 300, h: 300 });
+    await image.write(file.path, { quality: 90 });
 };
 
 const VIDEO_SIGNATURES = {

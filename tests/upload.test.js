@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const request = require("supertest");
+const { Jimp } = require("jimp");
 const app = require("../app");
 const { resetDb, closeDb } = require("./helpers/db");
 const { signUp, bearer } = require("./helpers/users");
@@ -39,6 +40,16 @@ describe("image uploads", () => {
         expect(served.status).toBe(200);
         expect(served.headers["x-content-type-options"]).toBe("nosniff");
         expect(pngSize(served.body)).toEqual({ width: 300, height: 300 });
+    });
+
+    it("stores a JPEG and keeps it a JPEG", async () => {
+        const jpeg = await new Jimp({ width: 640, height: 320, color: 0x336699ff }).getBuffer("image/jpeg");
+        const res = await request(app).post("/upload").set(bearer(user.token))
+            .attach("product", jpeg, { filename: "wide.jpeg", contentType: "image/jpeg" });
+        expect(res.status).toBe(200);
+        expect(res.body.file_name).toMatch(/\.jpg$/);
+        const stored = await Jimp.read(path.join(process.env.UPLOAD_DIR, "images", res.body.file_name));
+        expect([stored.width, stored.height]).toEqual([300, 300]);
     });
 
     it("accepts an avatar without a token so sign-up can upload it first", async () => {
