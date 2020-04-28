@@ -9,22 +9,22 @@ const { createCourse, getAllCourses, AddLesson, getLessonByCourseID, getTotalVid
 const router = require("express").Router();
 
 const { checkToken } = require("../../Auth/token_validation");
-const { getCourseRatingById } = require("./course.service");
+const { requireSelf, instructorOwner, courseOwner, lessonOwner } = require("../../Auth/ownership");
 
-router.post("/",checkToken,createCourse);
+router.post("/",checkToken,instructorOwner(req => req.body.instructorid),createCourse);
 router.get("/",getAllCourses);
 
-router.patch("/ByCourseID",checkToken,disableCourse);
+router.patch("/ByCourseID",checkToken,courseOwner(req => req.body.courseid),disableCourse);
 
-router.post("/AddLesson",checkToken,AddLesson);
+router.post("/AddLesson",checkToken,courseOwner(req => req.body.courseid),AddLesson);
 
 router.get("/LessonByCourseId/:id",checkToken,getLessonByCourseID);
 router.get("/TotalVideos/:id",getTotalVideosByCourseID);
-router.post("/EnrollCourse",checkToken,enrollCourse);
+router.post("/EnrollCourse",checkToken,requireSelf(req => req.body.studentid),enrollCourse);
 
-router.get("/EnrolledCourse/:id",checkToken,getEnrolledCourse);
+router.get("/EnrolledCourse/:id",checkToken,requireSelf(req => req.params.id),getEnrolledCourse);
 
-router.post("/CourseReview",checkToken,CourseReview);
+router.post("/CourseReview",checkToken,requireSelf(req => req.body.reviewerid),CourseReview);
 
 router.get("/UserId/:id",getUserID);
 
@@ -33,7 +33,7 @@ router.get("/GetRating/:id",getCourseRatingByUserId);
 
 router.get("/GetEnrolledCourse/:sid/:cid",getEnrolled);
 
-router.patch("/ByLessonID",checkToken,disableLesson);
+router.patch("/ByLessonID",checkToken,lessonOwner(req => req.body.lessonid),disableLesson);
 
 router.get("/All",checkToken,getAllCourse);
 

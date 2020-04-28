@@ -281,4 +281,13 @@ app.post("/videoUpload",videoUpload.single('video'), (req, res) => {
     });
 })
 
+// Last-resort handler so failures surface as the API's JSON shape instead of an HTML stack trace.
+app.use((err, req, res, next) => {
+    console.error(err);
+    if(res.headersSent) {
+        return next(err);
+    }
+    return res.status(500).json({ success: 0, message: "Internal Server Error" });
+});
+
 module.exports = app;
